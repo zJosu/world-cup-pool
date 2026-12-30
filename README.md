@@ -87,7 +87,7 @@ tests/               unit tests
 
 - The seed contains 1,000 players, a snapshot taken before the row cap described above was fixed, so some squads in the demo are incomplete.
 - Row Level Security policies were reconstructed from the application code and should be reviewed before using the schema in production.
-- The hero image (see Credits) and the official FIFA World Cup 26 logo in the sidebar are third-party material. Replace both before using the project commercially or publishing it widely.
+- The sidebar shows the official FIFA World Cup 26 logo, which is third-party material. Replace it before using the project commercially.
 
 ## License
 
@@ -95,4 +95,4 @@ tests/               unit tests
 
 ## Credits
 
-The hero image (`public/leo.png`) shows photos of real football players. It is third-party material that is **not** covered by the MIT license and is used here only for this project's presentation. Team and player data come from public sources, and player photos are hotlinked from their original hosts.
+Team and player data come from public sources, and player photos are hotlinked from their original hosts.
