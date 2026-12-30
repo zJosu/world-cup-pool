@@ -318,7 +318,7 @@ export default async function Page({
             <Globe size={13} style={{color:'#C9A84C'}} />
             <span className="text-[10px] font-bold uppercase tracking-widest" style={{color:'#C9A84C'}}>World Cup 2026</span>
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">Porra Mundial</h1>
+          <h1 className="text-3xl font-black text-white tracking-tight">World Cup Pool</h1>
         </div>
         <div className="absolute bottom-0 left-0 right-0 z-10 h-[4px] fifa-rainbow" />
       </div>

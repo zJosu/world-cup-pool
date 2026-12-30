@@ -63,7 +63,7 @@ export function AddParticipantForm() {
                 <p>⚽ <strong>Tu jugador:</strong> {result.jugador}</p>
               </div>
               <button
-                onClick={() => copy(`Tu contraseña para Porra Mundial es: ${result.password} (jugador: ${result.jugador})`)}
+                onClick={() => copy(`Tu contraseña para World Cup Pool es: ${result.password} (jugador: ${result.jugador})`)}
                 className="flex items-center gap-1.5 text-xs text-green-700 hover:text-green-900 transition-colors"
               >
                 {copied ? <Check size={13} /> : <Copy size={13} />}
