@@ -71,7 +71,7 @@ export default function ResetPasswordPage() {
         <p className="text-[10px] font-black uppercase tracking-[0.22em] mb-1" style={{ color: '#C9A84C' }}>
           FIFA World Cup 2026
         </p>
-        <h1 className="text-4xl font-black text-white tracking-tight">World Cup Pool</h1>
+        <h1 className="text-4xl font-black text-white tracking-tight">Porra Mundial</h1>
         <div className="w-20 h-[3px] rounded-full fifa-rainbow mt-3" />
       </div>
 

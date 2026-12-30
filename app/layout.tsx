@@ -19,7 +19,7 @@ const bebasNeue = Bebas_Neue({
 });
 
 export const metadata: Metadata = {
-  title: "Porra World Cup 2026",
+  title: "Porra Mundial",
   description: "Pool Manager para el Mundial de Fútbol 2026 · USA · Canadá · México",
 };
 

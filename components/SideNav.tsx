@@ -38,7 +38,7 @@ export function SideNav({ userEmail, isAdmin }: { userEmail?: string; isAdmin?: 
           <p className="text-[10px] font-black uppercase tracking-[0.18em]" style={{color:'#C9A84C'}}>
             FIFA World Cup 26
           </p>
-          <p className="text-base font-black mt-0.5" style={{color:'#f4f0e8'}}>World Cup Pool</p>
+          <p className="text-base font-black mt-0.5" style={{color:'#f4f0e8'}}>Porra Mundial</p>
         </div>
       </div>
 
