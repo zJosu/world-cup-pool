@@ -58,7 +58,7 @@ npm run demo:seed   # adds fictional participants with predictions
 npm run demo:dev    # runs the app against the local database on http://localhost:3000
 ```
 
-Sign in with `ane@example.com` / `demo1234` (or any of the 20 fictional participants, e.g. `june@example.com`), or with `admin@example.com` for the admin area. The demo scripts export the connection variables themselves, so they never read `.env.local` and cannot reach a production database. `demo:seed` also refuses to run against any non-local URL.
+Sign in with `josu@example.com` / `demo1234` (or any of the 20 fictional participants, e.g. `oier@example.com`), or with `admin@example.com` for the admin area. The demo scripts export the connection variables themselves, so they never read `.env.local` and cannot reach a production database. `demo:seed` also refuses to run against any non-local URL.
 
 ### Running against your own Supabase project
 
