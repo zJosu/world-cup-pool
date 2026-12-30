@@ -230,7 +230,7 @@ export default async function ClasificacionPage() {
       <div className="sticky top-0 z-40 relative overflow-hidden bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/hero.svg"
+          src="/leo.png"
           alt="Jugadores del Mundial"
           className="w-full h-auto block md:max-h-[300px] md:object-contain md:object-center"
           style={{ display: 'block', filter: 'brightness(1.22)' }}
