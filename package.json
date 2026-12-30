@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "demo:db": "supabase start",
+    "demo:seed": "bash scripts/demo-env.sh node scripts/seed-demo-users.mjs",
+    "demo:dev": "bash scripts/demo-env.sh next dev"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.3",
