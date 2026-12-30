@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trophy, Target, Star, Shirt, Sparkles, Check, X as XIcon, Lock, Info, Shield, Pencil, Save, Search, LayoutGrid } from 'lucide-react'
 import { CuadroStep, type BracketWinners, type BracketScores } from '../predicciones/CuadroStep'
 import type { PhasePoints } from './scoring'
+import { grandTotal, partidosTotal } from './phase-totals'
 import { XI_SLOTS, type XISlot } from './xi-slots'
 import { saveOfficialAwards, saveOfficialBestXI } from '@/app/actions/admin'
 
@@ -1389,7 +1390,7 @@ export function ResultadosClient({
     ? 'Clasificación real vs tu predicción'
     : `Clasificación real vs predicción de ${viewedName}`
 
-  const total = phasePoints.grupos + phasePoints.clasif + phasePoints.awards + phasePoints.knockout
+  const total = grandTotal(phasePoints)
 
   // Day grouping for Fase de Grupos tab
   const byDay = new Map<string, PartidoUI[]>()
@@ -1497,7 +1498,7 @@ export function ResultadosClient({
           {/* Breakdown */}
           <BreakdownCard
             phase="Partidos"
-            total={phasePoints.grupos + phasePoints.knockout}
+            total={partidosTotal(phasePoints)}
             rows={[
               { label: 'Marcadores exactos × +3', count: matchBreakdown.exactos, perItem: 3, pts: matchBreakdown.exactos * 3, accent: '#00A651' },
               { label: 'Acertados 1X2 × +1', count: matchBreakdown.acertados1x2, perItem: 1, pts: matchBreakdown.acertados1x2, accent: '#FFD100' },
