@@ -1,6 +1,6 @@
-# World Cup Pool
+# Porra Mundial
 
-A prediction game ("porra") for the 2026 FIFA World Cup, built for a group of friends. Participants predict every group-stage score, the final group tables, the knockout bracket, the individual awards and a best XI. The app scores everything automatically against the official results and ranks the group.
+This repository (`world-cup-pool`) holds **Porra Mundial**, a prediction game ("porra") for the 2026 FIFA World Cup, built for a group of friends. Participants predict every group-stage score, the final group tables, the knockout bracket, the individual awards and a best XI. The app scores everything automatically against the official results and ranks the group.
 
 The UI is in Spanish, since the players are.
 
