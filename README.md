@@ -42,6 +42,7 @@ The UI is in Spanish, since the players are.
 - **Auth refresh in the proxy (middleware).** [`proxy.ts`](proxy.ts) refreshes the session cookie on every request and redirects anonymous users to `/login`.
 - **Scoring as pure functions.** [`app/resultados/scoring.ts`](app/resultados/scoring.ts) and [`app/predicciones/standings.ts`](app/predicciones/standings.ts) take plain data and return points, with no database access. That makes the rules easy to unit test and to change. Points are derived at read time instead of stored, so correcting an official result fixes every participant's score at once.
 - **Higher tier wins, no stacking.** Group classification pays the highest tier reached (exact table, right top two, right bottom two) instead of adding tiers, and knockout scores only count when the participant predicted the right two teams for that tie.
+- **Paginated reads.** Supabase caps every response at 1,000 rows no matter what `.limit()` asks for, which silently truncates the leaderboard once enough participants have submitted (13 people x 72 matches is already over the cap). [`utils/supabase/fetch-all.ts`](utils/supabase/fetch-all.ts) reads large tables page by page and is covered by tests that simulate the cap.
 - **Schema as code.** The database lives in [`supabase/migrations`](supabase/migrations) so anyone can reproduce it locally.
 
 ## Getting started
@@ -55,7 +56,7 @@ npm run demo:seed   # adds fictional participants with predictions
 npm run demo:dev    # runs the app against the local database on http://localhost:3000
 ```
 
-Sign in with `ane@example.com` / `demo1234` (any of `ane`, `markel`, `leire`, `unai`, `june`, `iker`, `nerea`, `aitor`), or with `admin@example.com` for the admin area. The demo scripts export the connection variables themselves, so they never read `.env.local` and cannot reach a production database. `demo:seed` also refuses to run against any non-local URL.
+Sign in with `ane@example.com` / `demo1234` (or any of the 20 fictional participants, e.g. `june@example.com`), or with `admin@example.com` for the admin area. The demo scripts export the connection variables themselves, so they never read `.env.local` and cannot reach a production database. `demo:seed` also refuses to run against any non-local URL.
 
 ### Running against your own Supabase project
 
@@ -84,10 +85,14 @@ tests/               unit tests
 
 ## Known limitations
 
-- The seed contains 1,000 players, a snapshot capped by the default PostgREST row limit when it was exported, so some squads in the demo are incomplete.
+- The seed contains 1,000 players, a snapshot taken before the row cap described above was fixed, so some squads in the demo are incomplete.
 - Row Level Security policies were reconstructed from the application code and should be reviewed before using the schema in production.
-- The hero image shows photos of real players and is included for the original private use. Replace it before reusing the project commercially.
+- The sidebar still shows the official FIFA World Cup 26 logo, which is a trademark of FIFA. Swap it before using the project commercially.
 
 ## License
 
 [MIT](LICENSE)
+
+## Credits
+
+The hero artwork (`public/hero.svg`) is original work made for this project and covered by the MIT license. Team and player data come from public sources, and player photos are hotlinked from their original hosts.

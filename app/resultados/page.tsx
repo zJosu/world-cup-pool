@@ -414,7 +414,7 @@ export default async function ResultadosPage({
     <div className="min-h-full pb-24">
       <div className="sticky top-0 z-40 relative overflow-hidden bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/leo.png" alt="Jugadores del Mundial"
+        <img src="/hero.svg" alt="Jugadores del Mundial"
           className="w-full h-auto block md:max-h-[300px] md:object-contain md:object-center" style={{ display: 'block', filter: 'brightness(1.22)' }} />
         <div className="absolute inset-0 pointer-events-none"
           style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.45) 40%, rgba(0,0,0,0) 100%)' }} />
