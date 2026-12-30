@@ -77,7 +77,7 @@ export default async function PlantillasPage() {
       <div className="sticky top-0 z-40 relative overflow-hidden hero-bg">
         {/* Imagen completa, respeta su ratio 16:9 — en desktop se limita a 300px */}
         <img
-          src="/hero-players.png"
+          src="/cris-leo-ney.png"
           alt="Jugadores del Mundial"
           className="w-full h-auto block md:max-h-[300px] md:w-full md:object-contain md:object-center"
           style={{display:'block'}}

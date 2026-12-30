@@ -106,8 +106,14 @@ h1 {
 }
 
 
-/* Header background behind the transparent player cut-out: a soft green glow
-   that fades to black, so the header looks continuous at any screen width. */
+/* Header background. The hero photo has a flat light background (#edeff3, fading
+   slightly towards #e4e3ed at the bottom), so the container reuses those exact
+   colours to extend the photo to any screen width without a visible seam. The
+   photo's side edges also fade out as a safety net against JPEG noise. */
 .hero-bg {
-  background: radial-gradient(ellipse 55% 130% at 50% 25%, #26402f 0%, #0c1510 58%, #000 100%);
+  background: linear-gradient(to bottom, #edeff3 0%, #edeff3 50%, #e4e3ed 100%);
+}
+.hero-bg img {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
 }
