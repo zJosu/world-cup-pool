@@ -5,6 +5,7 @@ import { createClient } from '@/utils/supabase/server'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { KO_SCHEDULE, KO_ROUND_SLOTS, koFeeders, type Round } from '@/app/predicciones/bracket'
+import { fetchAll } from '@/utils/supabase/fetch-all'
 
 // Normalize a player name into a slug password
 // "Lionel Messi" → "lionel_messi"
@@ -35,10 +36,11 @@ export async function createParticipant(email: string): Promise<ParticipantResul
   const admin = createAdminClient()
 
   // Pick a random player
-  const { data: players, error: playersErr } = await admin
+  const { data: players, error: playersErr } = await fetchAll((f, t) => admin
     .from('jugadores')
     .select('nombre, apellidos')
-    .limit(2000)
+    .order('id')
+    .range(f, t))
   if (playersErr || !players?.length) {
     return { ok: false, error: 'No hay jugadores en la base de datos. Ejecuta el seed primero.' }
   }

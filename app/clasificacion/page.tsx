@@ -3,6 +3,7 @@ import { createClient } from '@/utils/supabase/server'
 import { createAdminClient } from '@/utils/supabase/admin'
 import { cookies } from 'next/headers'
 import { matchPoints, awardsPoints, classificationGroupPoints, signoFromGoles, bracketPoints } from '@/app/resultados/scoring'
+import { fetchAll } from '@/utils/supabase/fetch-all'
 
 type PartidoRow = {
   id: number
@@ -71,13 +72,13 @@ export default async function ClasificacionPage() {
   ] = await Promise.all([
     supabase.from('usuarios').select('id, nombre'),
     supabase.from('predicciones_extras').select('usuario_id, campeon_equipo_id, pichichi_jugador_id, mvp_jugador_id, guante_oro_jugador_id, joven_jugador_id'),
-    supabase.from('predicciones').select('usuario_id, partido_id, resultado, goles_local, goles_visitante').limit(10000),
+    fetchAll((f, t) => supabase.from('predicciones').select('usuario_id, partido_id, resultado, goles_local, goles_visitante').order('usuario_id').order('partido_id').range(f, t)),
     supabase.from('partidos').select('id, grupo, fase, jornada, equipo_local_id, equipo_visitante_id, goles_local_oficial, goles_visitante_oficial').limit(1000),
     supabase.from('resultados_oficiales').select('pichichi_jugador_id, mvp_jugador_id, guante_oro_jugador_id, joven_jugador_id').eq('id', 1).maybeSingle(),
-    supabase.from('clasificaciones_grupos').select('usuario_id, grupo, equipo_id, posicion').limit(5000),
-    createAdminClient().from('predicciones_bracket').select('usuario_id, ronda, slot, ganador_equipo_id'),
+    fetchAll((f, t) => supabase.from('clasificaciones_grupos').select('usuario_id, grupo, equipo_id, posicion').order('usuario_id').order('grupo').order('posicion').range(f, t)),
+    fetchAll((f, t) => createAdminClient().from('predicciones_bracket').select('usuario_id, ronda, slot, ganador_equipo_id').order('usuario_id').order('ronda').order('slot').range(f, t)),
     createAdminClient().from('resultados_bracket').select('ronda, slot, ganador_equipo_id'),
-    createAdminClient().from('predicciones_marcadores_ko').select('usuario_id, ronda, slot, goles_local, goles_visitante'),
+    fetchAll((f, t) => createAdminClient().from('predicciones_marcadores_ko').select('usuario_id, ronda, slot, goles_local, goles_visitante').order('usuario_id').order('ronda').order('slot').range(f, t)),
   ])
 
   const usuarios = (usuariosData ?? []) as UsuarioRow[]

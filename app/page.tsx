@@ -5,6 +5,7 @@ import { Globe, MapPin, Clock, ChevronRight, ChevronLeft, CalendarDays } from 'l
 import Link from 'next/link'
 import { saveOfficialMatchResult } from './actions/admin'
 import { isAdminEmail } from '@/utils/supabase/admin'
+import { fetchAll } from '@/utils/supabase/fetch-all'
 
 type Partido = {
   id: number
@@ -164,7 +165,7 @@ export default async function Page({
     user
       ? supabase.from('predicciones_extras').select('usuario_id, campeon_equipo_id, pichichi_jugador_id')
       : Promise.resolve({ data: null }),
-    supabase.from('predicciones_marcadores_ko').select('usuario_id, ronda, slot, goles_local, goles_visitante'),
+    fetchAll((f, t) => supabase.from('predicciones_marcadores_ko').select('usuario_id, ronda, slot, goles_local, goles_visitante').order('usuario_id').order('ronda').order('slot').range(f, t)),
     supabase.from('equipos').select('id, nombre, codigo_bandera'),
   ])
 
@@ -178,9 +179,9 @@ export default async function Page({
   // They are only revealed on the home page once the official result is entered
   const adminSupabase = createAdminClient()
   const [{ data: koPredsTodosAdmin }, { data: realBracketRaw }, { data: bracketAllRaw }] = await Promise.all([
-    adminSupabase.from('predicciones_marcadores_ko').select('usuario_id, ronda, slot, goles_local, goles_visitante'),
+    fetchAll((f, t) => adminSupabase.from('predicciones_marcadores_ko').select('usuario_id, ronda, slot, goles_local, goles_visitante').order('usuario_id').order('ronda').order('slot').range(f, t)),
     adminSupabase.from('resultados_bracket').select('ronda, slot, ganador_equipo_id'),
-    adminSupabase.from('predicciones_bracket').select('usuario_id, ronda, slot, ganador_equipo_id'),
+    fetchAll((f, t) => adminSupabase.from('predicciones_bracket').select('usuario_id, ronda, slot, ganador_equipo_id').order('usuario_id').order('ronda').order('slot').range(f, t)),
   ])
   const koPredsTodos = koPredsTodosAdmin ?? koPredsTodosRaw ?? []
 
@@ -209,10 +210,12 @@ export default async function Page({
 
   // Fetch predicciones de TODOS los usuarios que han enviado
   const { data: allPredsRaw } = submittedIds.size > 0
-    ? await supabase
+    ? await fetchAll((f, t) => supabase
         .from('predicciones')
         .select('usuario_id, partido_id, resultado, goles_local, goles_visitante')
         .in('usuario_id', [...submittedIds])
+        .order('usuario_id').order('partido_id')
+        .range(f, t))
     : { data: null }
 
   type PredEntry = { userId: string; nombre: string; pred: UserPred }

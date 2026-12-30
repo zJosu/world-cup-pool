@@ -18,6 +18,7 @@ import {
   type BestXIInfo,
   type AdminPremiosData,
 } from './ResultadosClient'
+import { fetchAll } from '@/utils/supabase/fetch-all'
 
 type Resultado = 'L' | 'X' | 'V'
 
@@ -327,21 +328,17 @@ export default async function ResultadosPage({
   const isAdmin = !!user && isAdminEmail(user.email)
   let adminData: AdminPremiosData | undefined
   if (isAdmin) {
-    const [{ data: jugadoresAllPage1 }, { data: jugadoresAllPage2 }, { data: equiposAll }] = await Promise.all([
-      supabase
+    const [{ data: jugadoresAll }, { data: equiposAll }] = await Promise.all([
+      fetchAll((f, t) => supabase
         .from('jugadores')
         .select('id, nombre, apellidos, posicion, numero_dorsal, foto_url, equipo_id')
         .order('apellidos', { ascending: true })
-        .range(0, 749),
-      supabase
-        .from('jugadores')
-        .select('id, nombre, apellidos, posicion, numero_dorsal, foto_url, equipo_id')
-        .order('apellidos', { ascending: true })
-        .range(750, 1499),
+        .order('id')
+        .range(f, t)),
       supabase.from('equipos').select('id, nombre, codigo_bandera').order('nombre'),
     ])
     adminData = {
-      jugadores: [...(jugadoresAllPage1 ?? []), ...(jugadoresAllPage2 ?? [])] as AdminPremiosData['jugadores'],
+      jugadores: (jugadoresAll ?? []) as AdminPremiosData['jugadores'],
       equipos: (equiposAll ?? []) as AdminPremiosData['equipos'],
       oficiales: {
         pichichi_jugador_id: off?.pichichi_jugador_id ?? null,

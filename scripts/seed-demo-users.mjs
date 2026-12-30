@@ -20,7 +20,7 @@ const sign = (a, b) => (a > b ? 'L' : a < b ? 'V' : 'X')
 const must = (res, what) => { if (res.error) throw new Error(`${what}: ${res.error.message}`); return res.data }
 
 const PASSWORD = 'demo1234'
-const NAMES = ['ane', 'markel', 'leire', 'unai', 'june', 'iker', 'nerea', 'aitor']
+const NAMES = ['ane', 'markel', 'leire', 'unai', 'june', 'iker', 'nerea', 'aitor', 'maialen', 'xabier', 'oihane', 'jon', 'amaia', 'asier', 'itziar', 'mikel', 'garazi', 'ander', 'lur', 'koldo']
 
 const equipos = must(await sb.from('equipos').select('*'), 'equipos')
 const partidos = must(await sb.from('partidos').select('*').eq('fase', 'Fase de Grupos'), 'partidos')
