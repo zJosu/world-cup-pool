@@ -308,7 +308,7 @@ export async function saveOfficialBestXI(formData: FormData): Promise<void> {
   if (!user || !isAdminEmail(user.email)) return
 
   const raw = String(formData.get('best_xi') ?? '').trim()
-  let parsed: Record<string, number> = {}
+  const parsed: Record<string, number> = {}
   if (raw !== '') {
     try {
       const obj = JSON.parse(raw) as unknown
