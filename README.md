@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# World Cup Pool
 
-## Getting Started
+A prediction game ("porra") for the 2026 FIFA World Cup, built for a group of friends. Participants predict every group-stage score, the final group tables, the knockout bracket, the individual awards and a best XI. The app scores everything automatically against the official results and ranks the group.
 
-First, run the development server:
+The UI is in Spanish, since the players are.
+
+![Demo](docs/demo.gif)
+
+<p>
+  <img src="docs/screenshots/mobile-clasificacion.png" width="24%" alt="Leaderboard" />
+  <img src="docs/screenshots/mobile-resultados.png" width="24%" alt="Points breakdown" />
+  <img src="docs/screenshots/mobile-home.png" width="24%" alt="Matchday view" />
+  <img src="docs/screenshots/mobile-login.png" width="24%" alt="Login" />
+</p>
+
+![Desktop leaderboard](docs/screenshots/desktop-clasificacion.png)
+
+> All screenshots are of the real app running locally with **fictional participants** (see [Demo mode](#demo-mode)).
+
+## Features
+
+- **Prediction wizard**: scores for the 72 group matches, group tables, ranking of third-placed teams, a full knockout bracket, exact scores for knockout matches, awards (champion, golden boot, MVP, golden glove, best young player) and a best XI on a pitch layout.
+- **Automatic scoring**: points are computed from the official results with the rules in [`POINTS_TABLE.md`](POINTS_TABLE.md), with a per-phase breakdown for each participant.
+- **Leaderboard** with exact hits, 1X2 hits and classification points.
+- **Admin area**: create participants, enter official results and awards. Participants are created by an admin, there is no public sign-up.
+- **Mobile first**: bottom navigation on phones, sidebar on desktop.
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 4 |
+| Backend | Supabase (Postgres, Auth, Row Level Security) |
+| Tests | Vitest |
+| Hosting | Vercel |
+
+## Technical decisions
+
+- **Server components and server actions instead of a REST layer.** Pages fetch data on the server and mutations are server actions, so there is no hand-written API to keep in sync with the UI, and secrets never reach the browser.
+- **Two Supabase clients.** The request-scoped client uses the user's session and is subject to Row Level Security. The service-role client is only imported in server code and only for cross-user reads (leaderboard) and admin operations. Admin access is gated by an `ADMIN_EMAILS` allow-list checked on the server.
+- **Auth refresh in the proxy (middleware).** [`proxy.ts`](proxy.ts) refreshes the session cookie on every request and redirects anonymous users to `/login`.
+- **Scoring as pure functions.** [`app/resultados/scoring.ts`](app/resultados/scoring.ts) and [`app/predicciones/standings.ts`](app/predicciones/standings.ts) take plain data and return points, with no database access. That makes the rules easy to unit test and to change. Points are derived at read time instead of stored, so correcting an official result fixes every participant's score at once.
+- **Higher tier wins, no stacking.** Group classification pays the highest tier reached (exact table, right top two, right bottom two) instead of adding tiers, and knockout scores only count when the participant predicted the right two teams for that tie.
+- **Schema as code.** The database lives in [`supabase/migrations`](supabase/migrations) so anyone can reproduce it locally.
+
+## Getting started
+
+Requirements: Node 20+, Docker (for the local Supabase stack).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run demo:db     # starts a local Supabase (Postgres, Auth...) with the schema and seed data
+npm run demo:seed   # adds fictional participants with predictions
+npm run demo:dev    # runs the app against the local database on http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in with `ane@example.com` / `demo1234` (any of `ane`, `markel`, `leire`, `unai`, `june`, `iker`, `nerea`, `aitor`), or with `admin@example.com` for the admin area. The demo scripts export the connection variables themselves, so they never read `.env.local` and cannot reach a production database. `demo:seed` also refuses to run against any non-local URL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Running against your own Supabase project
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local`, fill in your project's values, apply the migration in `supabase/migrations` and run `npm run dev`.
 
-## Learn More
+### Tests
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Demo mode
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The repository ships only public tournament data (teams, fixtures, squads) in [`supabase/seed.sql`](supabase/seed.sql). The participants you see in the screenshots are fictional and generated deterministically by [`scripts/seed-demo-users.mjs`](scripts/seed-demo-users.mjs).
 
-## Deploy on Vercel
+## Project layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+app/                 pages (App Router), server actions, scoring and standings logic
+components/          navigation
+utils/supabase/      server, browser and admin Supabase clients
+supabase/            migrations and seed data
+scripts/             data seeding and demo scripts
+tests/               unit tests
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Known limitations
+
+- The seed contains 1,000 players, a snapshot capped by the default PostgREST row limit when it was exported, so some squads in the demo are incomplete.
+- Row Level Security policies were reconstructed from the application code and should be reviewed before using the schema in production.
+- The hero image shows photos of real players and is included for the original private use. Replace it before reusing the project commercially.
+
+## License
+
+[MIT](LICENSE)
