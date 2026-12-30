@@ -227,10 +227,10 @@ export default async function ClasificacionPage() {
 
   return (
     <div className="min-h-full">
-      <div className="sticky top-0 z-40 relative overflow-hidden bg-black">
+      <div className="sticky top-0 z-40 relative overflow-hidden hero-bg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/cris-leo-ney.png"
+          src="/hero-players.png"
           alt="Jugadores del Mundial"
           className="w-full h-auto block md:max-h-[300px] md:object-contain md:object-center"
           style={{ display: 'block' }}

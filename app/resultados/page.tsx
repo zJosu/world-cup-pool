@@ -412,9 +412,9 @@ export default async function ResultadosPage({
 
   return (
     <div className="min-h-full pb-24">
-      <div className="sticky top-0 z-40 relative overflow-hidden bg-black">
+      <div className="sticky top-0 z-40 relative overflow-hidden hero-bg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/cris-leo-ney.png" alt="Jugadores del Mundial"
+        <img src="/hero-players.png" alt="Jugadores del Mundial"
           className="w-full h-auto block md:max-h-[300px] md:object-contain md:object-center" style={{ display: 'block' }} />
         <div className="absolute inset-0 pointer-events-none"
           style={{ background: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.7) 40%, rgba(0,0,0,0) 100%)' }} />

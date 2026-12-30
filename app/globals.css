@@ -105,3 +105,9 @@ h1 {
   display: none;
 }
 
+
+/* Header background behind the transparent player cut-out: a soft green glow
+   that fades to black, so the header looks continuous at any screen width. */
+.hero-bg {
+  background: radial-gradient(ellipse 55% 130% at 50% 25%, #26402f 0%, #0c1510 58%, #000 100%);
+}
