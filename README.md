@@ -4,11 +4,6 @@ This repository (`world-cup-pool`) holds **Porra Mundial**, a prediction game ("
 
 The UI is in Spanish, since the players are.
 
-<p align="center">
-  <img src="docs/demo.webp" width="720" alt="Walkthrough: pick an exact score, see the points update and climb the leaderboard" />
-</p>
-
-
 https://github.com/user-attachments/assets/567fd066-0a48-4063-9129-60907999873e
 
 
