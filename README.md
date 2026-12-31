@@ -21,7 +21,7 @@ The UI is in Spanish, since the players are.
 
 ## Features
 
-- **Prediction wizard**: scores for the 72 group matches, group tables, ranking of third-placed teams, a full knockout bracket, exact scores for knockout matches, awards (champion, golden boot, MVP, golden glove, best young player) and a best XI on a pitch layout.
+- **Predictions**: exact scores for knockout matches are open on the real fixtures. The code also contains the group-stage wizard (72 scores, group tables, third-placed ranking), the knockout bracket, the awards form and the best XI pitch layout, but the group wizard is not mounted in any page and the bracket is shown as closed, so only the exact-score entry is reachable in the current build.
 - **Automatic scoring**: points are computed from the official results with the rules in [`POINTS_TABLE.md`](POINTS_TABLE.md), with a per-phase breakdown for each participant.
 - **Leaderboard** with exact hits, 1X2 hits and classification points.
 - **Accounts**: anyone who can open the login page can create an account with an email address. The app generates the password and shows it once on screen; the address is not verified.
