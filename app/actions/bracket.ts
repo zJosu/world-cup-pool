@@ -72,8 +72,10 @@ export async function saveBracket(
 
 // ─── Save exact score prediction for a knockout match ─────────────────────────
 
-const VALID_RONDAS = ['R32', 'R16', 'QF', 'SF', 'P3', 'F'] as const
-type KORonda = (typeof VALID_RONDAS)[number]
+// The third-place match is not offered for exact scores: its teams are the semi-final
+// losers, which the lookup below (semi-final winners) would resolve wrongly.
+const EXACT_SCORE_RONDAS = ['R32', 'R16', 'QF', 'SF', 'F'] as const
+type KORonda = (typeof EXACT_SCORE_RONDAS)[number]
 
 export async function saveExactScore(
   ronda: KORonda,
@@ -86,7 +88,7 @@ export async function saveExactScore(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { ok: false, error: 'No autenticado' }
 
-  if (!VALID_RONDAS.includes(ronda)) return { ok: false, error: 'Ronda inválida' }
+  if (!EXACT_SCORE_RONDAS.includes(ronda)) return { ok: false, error: 'Ronda inválida' }
   if (!Number.isInteger(slot) || slot < 1 || slot > 16) return { ok: false, error: 'Slot inválido' }
   if (!Number.isInteger(goles_local) || goles_local < 0 || goles_local > 99) return { ok: false, error: 'Goles inválidos' }
   if (!Number.isInteger(goles_visitante) || goles_visitante < 0 || goles_visitante > 99) return { ok: false, error: 'Goles inválidos' }
@@ -114,7 +116,6 @@ export async function saveExactScore(
       R16: { pr: 'R32', sA: (slot - 1) * 2 + 1, sB: (slot - 1) * 2 + 2 },
       QF:  { pr: 'R16', sA: (slot - 1) * 2 + 1, sB: (slot - 1) * 2 + 2 },
       SF:  { pr: 'QF',  sA: (slot - 1) * 2 + 1, sB: (slot - 1) * 2 + 2 },
-      P3:  { pr: 'SF',  sA: 1, sB: 2 },
       F:   { pr: 'SF',  sA: 1, sB: 2 },
     }
     const prev = prevMap[ronda]
