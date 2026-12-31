@@ -1,105 +1,80 @@
-# Tabla de puntos · Porra Mundial 2026
+# Points table
 
-> Borrador. Las reglas marcadas como **(propuesta)** son sugerencias mías para discutir.
-> Las marcadas como **(decidido)** ya están confirmadas por el organizador.
+The rules exactly as the app scores them. The code is in [`app/resultados/scoring.ts`](app/resultados/scoring.ts) (rules per phase) and [`app/resultados/participant-score.ts`](app/resultados/participant-score.ts) (one participant's total, used by both the leaderboard and the results page).
 
----
-
-## Fase 1 · Group Stage (72 partidos)
-
-Por cada partido de la fase de grupos se puntúa sobre el marcador exacto introducido por el usuario.
-
-| Acierto | Puntos | Notas |
-| --- | --- | --- |
-| **Resultado exacto** (goles locales y visitantes) | **+3** *(decidido)* | Incluye el 1X2 — no se suman los +1 |
-| **1X2** correcto pero marcador erróneo | **+1** *(decidido)* | Local / Empate / Visitante |
-| Fallo | 0 | |
-
-**Total máximo Fase 1:** 72 × 3 = **216 puntos**
-
----
-
-## Fase 2 · Clasification (12 grupos)
-
-Se evalúa cómo queda cada grupo al final. Se cobra **el tramo más alto que el usuario acierte** (no se suman tramos).
-
-| Acierto | Puntos | Notas |
-| --- | --- | --- |
-| **Clavar el grupo entero** (las 4 posiciones exactas) | **+5** *(decidido)* | |
-| **Acertar quién pasa** (1.º y 2.º, orden irrelevante) | **+2** *(decidido)* | Solo si NO se ha clavado el grupo |
-| **Acertar quién queda eliminado** (3.º y 4.º, orden irrelevante) | **+1** *(decidido)* | Solo si NO se ha acertado top-2 |
-
-### Ranking de terceros (mejores 8 de 12)
-
-| Acierto | Puntos |
+| Phase | Maximum |
 | --- | --- |
-| Acertar uno de los 8 terceros que pasan a octavos | **+2** *(propuesta)* |
+| 1. Group-stage matches | 216 |
+| 2. Group classification | 60 |
+| 3. Awards and best XI | 79 |
+| 4. Knockout stage | 101 |
+| **Total** | **456** |
 
-**Total máximo Fase 2:** 12 × 5 + 8 × 2 = **76 puntos**
+## Phase 1: group-stage matches (72)
 
----
+| Prediction | Points |
+| --- | --- |
+| Exact score | **+3** |
+| Right 1X2 (home / draw / away), wrong score | **+1** |
+| Miss | 0 |
 
-## Fase 3 · Individual Awards
+The exact score already includes the 1X2, they do not add up. Maximum: 72 × 3 = **216**.
 
-| Premio | Puntos | Notas |
-| --- | --- | --- |
-| **Pichichi · Bota de Oro** (máximo goleador) | **+8** *(propuesta)* | Muy difícil de acertar |
-| **MVP del torneo** (mejor jugador) | **+8** *(propuesta)* | |
-| **Guante de Oro** (mejor portero) | **+5** *(propuesta)* | |
-| **Mejor jugador joven** (sub-21) | **+5** *(propuesta)* | |
-| **Best XI · cada jugador acertado** | **+3** *(propuesta)* | Máx. 33 puntos |
-| **Best XI completo** (los 11 clavados) | **+20** *(propuesta)* extra | Bonus |
+## Phase 2: group classification (12 groups)
 
-**Total máximo Fase 3:** 8 + 8 + 5 + 5 + 33 + 20 = **79 puntos**
+Each group pays only the highest tier reached:
 
----
+| Prediction | Points |
+| --- | --- |
+| All four positions exact | **+5** |
+| Top two right, in any order | **+2** |
+| Bottom two right, in any order | **+1** |
 
-## Fase 4 · Knockout Stage (cuadro — *aún no visible*)
+- A group pays nothing until its 6 matches have an official result, or if the participant did not rank its four teams.
+- The final order is computed from points, goal difference, goals scored and, as a last resort, team name. FIFA's other tiebreakers are not implemented.
+- The ranking of third-placed teams is saved but **does not score**.
 
-En cada eliminatoria se puntúa el **resultado exacto** o el **1X2** (mismo funcionamiento que la Fase de Grupos), **pero solo cuenta si has acertado los dos equipos que juegan ese cruce**. Si en la final pones 3-0 pero los equipos no son los que tú habías dicho, no suma nada.
+Maximum: 12 × 5 = **60**.
 
-| Ronda | Exacto | 1X2 | Partidos |
+## Phase 3: awards and best XI
+
+| Prediction | Points |
+| --- | --- |
+| Golden boot | **+8** |
+| MVP | **+8** |
+| Golden glove | **+5** |
+| Best young player | **+5** |
+| Each player in the official best XI | **+3** |
+| All 11 players right | **+20** extra |
+
+- A best XI player counts whatever position the participant placed them in.
+- The best XI scores only once the official one has its 11 players.
+
+Maximum: 8 + 8 + 5 + 5 + 11 × 3 + 20 = **79**.
+
+## Phase 4: knockout stage
+
+### Bracket
+
+| Prediction | Points | Matches | Maximum |
 | --- | --- | --- | --- |
-| **R32** · 1/16 | **+3** | **+1** | 16 |
-| **R16** · Octavos | **+6** | **+2** | 8 |
-| **QF** · Cuartos | **+9** | **+3** | 4 |
-| **SF** · Semifinales | **+12** | **+4** | 2 |
-| **Final** | **+15** | **+5** | 1 |
+| Team that advances, round of 32 to semi-finals | **+1** | 30 | 30 |
+| Both teams of a round-of-16 match | **+1** | 8 | 8 |
+| Both teams of a quarter-final | **+2** | 4 | 8 |
+| Both teams of a semi-final | **+4** | 2 | 8 |
+| Both finalists | **+8** | 1 | 8 |
+| Champion | **+8** | 1 | 8 |
 
-> Los puntos del exacto incluyen el 1X2; no se suman ambos.
+- These points add up. The pairing points do not depend on who wins the match, and count as soon as both teams are known.
+- The pairing has to be in the same slot of the bracket.
+- The round of 32 has no pairing points because its matches are fixed.
+- If the final has no result yet, the champion set in the official awards is used.
+- Runner-up and third place do not score.
 
-### Bonus de podio (al margen del cuadro)
+Maximum: **70**.
 
-| Acierto | Puntos |
-| --- | --- |
-| Campeón | **+20** *(propuesta)* |
-| Subcampeón | **+10** *(propuesta)* |
-| Tercer puesto | **+5** *(propuesta)* |
+### Exact scores
 
-**Total máximo Fase 4 (todo exacto + podio):** 16×3 + 8×6 + 4×9 + 2×12 + 15 + 20 + 10 + 5 = **186 puntos**
+**+1** for each exact knockout score. They are predicted separately, on the real fixture once its teams are known, so they **do not depend** on the teams in the participant's bracket. A right 1X2 with the wrong score pays nothing.
 
----
-
-## Resumen — máximo teórico por fase
-
-| Fase | Máximo |
-| --- | --- |
-| 1 · Group Stage | 216 |
-| 2 · Clasification | 76 |
-| 3 · Individual Awards | 79 |
-| 4 · Knockout Stage | 186 |
-| **TOTAL** | **557** |
-
-> El peso de la Fase 1 (52 %) es alto porque hay 72 partidos. Si parece demasiado, podemos:
-> - Bajar el exacto a +2 (Fase 1 → 144 máx, total 345)
-> - Subir el campeón a +15 / final a +12 (Fase 4 → 92 máx)
-> - Añadir bonus "porra perfecta" (acertar grupo + top-2 + tercero del grupo): +1 extra
-
----
-
-## Decisiones pendientes
-
-- [ ] Confirmar propuestas de Fase 3 (premios individuales)
-- [ ] Confirmar propuestas de Fase 4 (cuadro y podio)
-- [ ] Definir si los puntos de la Fase 4 incluyen un **bonus extra** por acertar la final con marcador exacto
-- [ ] Decidir si el ranking de terceros (mejores 8 de 12) puntúa +2 cada acierto o solo +1
+The app offers the 31 matches from the round of 32 to the final, without the third-place match. Maximum: **31**.
