@@ -8,6 +8,10 @@ The UI is in Spanish, since the players are.
   <img src="docs/demo.webp" width="720" alt="Walkthrough: pick an exact score, see the points update and climb the leaderboard" />
 </p>
 
+
+https://github.com/user-attachments/assets/567fd066-0a48-4063-9129-60907999873e
+
+
 <p>
   <img src="docs/screenshots/mobile-clasificacion.png" width="24%" alt="Leaderboard" />
   <img src="docs/screenshots/mobile-resultados.png" width="24%" alt="Points breakdown" />
