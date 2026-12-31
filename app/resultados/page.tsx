@@ -1,7 +1,8 @@
 import { createClient } from '@/utils/supabase/server'
 import { cookies } from 'next/headers'
 import { Swords } from 'lucide-react'
-import { matchPoints, signoFromGoles, awardsPoints, classificationGroupPoints, bracketPoints } from './scoring'
+import { signoFromGoles } from './scoring'
+import { bracketMap, buildOfficialResults, scoreParticipant, type BracketRow, type ParticipantPicks } from './participant-score'
 import { XI_SLOTS } from './xi-slots'
 import { isAdminEmail, createAdminClient } from '@/utils/supabase/admin'
 import { UserPredictionsSelect } from '@/components/UserPredictionsSelect'
@@ -104,6 +105,7 @@ export default async function ResultadosPage({
     { data: misBracketRaw },
     { data: realBracketRaw },
     { data: equiposRaw },
+    { data: myKOScoresRaw },
   ] = await Promise.all([
     supabase
       .from('partidos')
@@ -141,30 +143,60 @@ export default async function ResultadosPage({
       : Promise.resolve({ data: null }),
     createAdminClient().from('resultados_bracket').select('ronda, slot, ganador_equipo_id'),
     supabase.from('equipos').select('id, nombre, codigo_bandera').order('nombre'),
+    viewedUserId
+      ? createAdminClient().from('predicciones_marcadores_ko').select('ronda, slot, goles_local, goles_visitante').eq('usuario_id', viewedUserId)
+      : Promise.resolve({ data: null }),
   ])
 
   const partidos = (partidosRaw ?? []) as unknown as PartidoRow[]
   const grupoMatches = partidos.filter((p) => p.grupo != null)
 
+  const off = (oficialRaw ?? null) as {
+    pichichi: JugadorRow | null; mvp: JugadorRow | null; guante: JugadorRow | null; joven: JugadorRow | null
+    pichichi_jugador_id: number | null; mvp_jugador_id: number | null
+    guante_oro_jugador_id: number | null; joven_jugador_id: number | null
+    best_xi: Record<string, number> | null
+    campeon_equipo_id: number | null; subcampeon_equipo_id: number | null; tercer_puesto_id: number | null
+  } | null
+
+  const mine = (misExtrasRaw ?? null) as {
+    pichichi: JugadorRow | null; mvp: JugadorRow | null; guante: JugadorRow | null; joven: JugadorRow | null
+    pichichi_jugador_id: number | null; mvp_jugador_id: number | null
+    guante_oro_jugador_id: number | null; joven_jugador_id: number | null
+    best_xi: Record<string, number> | null
+  } | null
+
+  const equipos = (equiposRaw ?? []) as { id: number; nombre: string; codigo_bandera: string }[]
+  const misPreds = (misPredsRaw ?? []) as PrediccionRow[]
+  const clasifPicks = (misClasifRaw ?? []) as ClasifPickRow[]
+  const misBracket = (misBracketRaw ?? []) as BracketRow[]
+
+  // Same scoring as the leaderboard
+  const official = buildOfficialResults({
+    matches: partidos,
+    teamNames: new Map(equipos.map((e) => [e.id, e.nombre])),
+    awards: off,
+    bracket: (realBracketRaw ?? []) as BracketRow[],
+  })
+  const score = scoreParticipant(official, {
+    matches: misPreds,
+    groups: clasifPicks,
+    awards: mine,
+    bracket: misBracket,
+    koScores: (myKOScoresRaw ?? []) as ParticipantPicks['koScores'],
+  })
+
   // ── Phase 1: match points ────────────────────────────────────────────────────
   const predsByMatch = new Map<number, PrediccionRow>()
-  for (const p of (misPredsRaw ?? []) as PrediccionRow[]) predsByMatch.set(p.partido_id, p)
+  for (const p of misPreds) predsByMatch.set(p.partido_id, p)
 
-  let puntosPartidos = 0; let exactos = 0; let acertados1x2 = 0; let fallos = 0; let sinPick = 0
+  let fallos = 0; let sinPick = 0
   const partidosUI: PartidoUI[] = grupoMatches.map((p) => {
     const local = p.equipo_local!; const visit = p.equipo_visitante!
     const pred = predsByMatch.get(p.id)
-    const off = { goles_local: p.goles_local_oficial, goles_visitante: p.goles_visitante_oficial }
-    const userPred = pred ? { resultado: pred.resultado, goles_local: pred.goles_local, goles_visitante: pred.goles_visitante } : undefined
-    const pts = matchPoints(off, userPred)
-    if (pts != null) {
-      puntosPartidos += pts
-      if (pts === 3) exactos++
-      else if (pts === 1) acertados1x2++
-      else fallos++
-    } else if (off.goles_local != null) {
-      sinPick++ // official result exists but no prediction
-    }
+    const pts = score.matchPts.get(p.id) ?? null
+    if (pts === 0) fallos++
+    else if (pts == null && p.goles_local_oficial != null) sinPick++ // official result exists but no prediction
     return {
       id: p.id, fecha: p.fecha, grupo: p.grupo!, jornada: p.jornada,
       goles_local_oficial: p.goles_local_oficial, goles_visitante_oficial: p.goles_visitante_oficial,
@@ -175,7 +207,7 @@ export default async function ResultadosPage({
     }
   })
 
-  const matchBreakdown: MatchBreakdown = { exactos, acertados1x2, fallos, sinPick }
+  const matchBreakdown: MatchBreakdown = { exactos: score.exactos, acertados1x2: score.acertados1x2, fallos, sinPick }
 
   // ── Actual group standings ───────────────────────────────────────────────────
   const teamIdx = new Map<number, GrupoFila>()
@@ -208,27 +240,11 @@ export default async function ResultadosPage({
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([grupo, filas]) => ({
       grupo,
-      filas: [...filas].sort((a, b) => b.puntos - a.puntos || b.dg - a.dg || b.gf - a.gf || a.nombre.localeCompare(b.nombre)),
+      filas: (official.groupOrder.get(grupo) ?? []).flatMap((id) => filas.find((f) => f.equipo_id === id) ?? []),
     }))
 
   // ── Phase 2: classification points ──────────────────────────────────────────
-  const actualOrder = new Map<string, number[]>()
-  for (const g of grupos) actualOrder.set(g.grupo, g.filas.map((f) => f.equipo_id))
-
-  // Solo se otorgan puntos de un grupo cuando los 6 partidos están finalizados.
-  const playedByGroup = new Map<string, number>()
-  for (const p of grupoMatches) {
-    if (!p.grupo) continue
-    if (p.goles_local_oficial == null || p.goles_visitante_oficial == null) continue
-    playedByGroup.set(p.grupo, (playedByGroup.get(p.grupo) ?? 0) + 1)
-  }
-  const closedGroups = new Set<string>()
-  for (const [grupo, n] of playedByGroup) if (n >= 6) closedGroups.add(grupo)
-
-  const clasifPicks = (misClasifRaw ?? []) as ClasifPickRow[]
-  const clasifResults = classificationGroupPoints(clasifPicks, actualOrder, closedGroups)
-
-  const puntosClasif = clasifResults.reduce((s, r) => s + r.pts, 0)
+  const clasifResults = score.clasif
   const clasifBreakdown: ClasifBreakdownUI = {
     exactos: clasifResults.filter((r) => r.tipo === 'exacto').length,
     top2: clasifResults.filter((r) => r.tipo === 'top2').length,
@@ -263,25 +279,7 @@ export default async function ResultadosPage({
   })
 
   // ── Phase 3: awards ──────────────────────────────────────────────────────────
-  const off = (oficialRaw ?? null) as {
-    pichichi: JugadorRow | null; mvp: JugadorRow | null; guante: JugadorRow | null; joven: JugadorRow | null
-    pichichi_jugador_id: number | null; mvp_jugador_id: number | null
-    guante_oro_jugador_id: number | null; joven_jugador_id: number | null
-    best_xi: Record<string, number> | null
-    campeon_equipo_id: number | null; subcampeon_equipo_id: number | null; tercer_puesto_id: number | null
-  } | null
-
-  const mine = (misExtrasRaw ?? null) as {
-    pichichi: JugadorRow | null; mvp: JugadorRow | null; guante: JugadorRow | null; joven: JugadorRow | null
-    pichichi_jugador_id: number | null; mvp_jugador_id: number | null
-    guante_oro_jugador_id: number | null; joven_jugador_id: number | null
-    best_xi: Record<string, number> | null
-  } | null
-
-  const aPts = awardsPoints(
-    off ? { pichichi_jugador_id: off.pichichi_jugador_id, mvp_jugador_id: off.mvp_jugador_id, guante_oro_jugador_id: off.guante_oro_jugador_id, joven_jugador_id: off.joven_jugador_id, best_xi: off.best_xi } : null,
-    mine ? { pichichi_jugador_id: mine.pichichi_jugador_id, mvp_jugador_id: mine.mvp_jugador_id, guante_oro_jugador_id: mine.guante_oro_jugador_id, joven_jugador_id: mine.joven_jugador_id, best_xi: mine.best_xi } : null,
-  )
+  const aPts = score.awards
 
   const awards: AwardResult[] = [
     { key: 'pichichi', label: 'Bota de Oro (Pichichi)', icon: 'target', iconColor: '#C9A84C', oficial: jugadorLite(off?.pichichi), miPick: jugadorLite(mine?.pichichi), puntos: aPts.pichichi, maxPuntos: 8 },
@@ -356,59 +354,15 @@ export default async function ResultadosPage({
   const hayPicks = !!user && (predsByMatch.size > 0 || mine != null || clasifPicks.length > 0)
 
   // ── Phase 4: knockout bracket ─────────────────────────────────────────────
-  type BracketRow = { ronda: string; slot: number; ganador_equipo_id: number }
-  const userBracket = new Map<string, number>()
-  for (const r of (misBracketRaw ?? []) as BracketRow[]) {
-    userBracket.set(`${r.ronda}:${r.slot}`, r.ganador_equipo_id)
-  }
-  const realBracket = new Map<string, number>()
-  for (const r of (realBracketRaw ?? []) as BracketRow[]) {
-    realBracket.set(`${r.ronda}:${r.slot}`, r.ganador_equipo_id)
-  }
-  // Fallback: use campeon_equipo_id from resultados_oficiales as Final winner
-  if (!realBracket.has('F:1') && off?.campeon_equipo_id) {
-    realBracket.set('F:1', off.campeon_equipo_id)
-  }
-  const kPts = bracketPoints(userBracket, realBracket)
+  const userBracket = bracketMap(misBracket)
+  const realBracket = official.bracket
+  const kPts = score.bracket
 
   // Convert bracket to plain object for ResultadosClient prop
   const bracketWinnersObj: Record<string, number> = {}
   for (const [k, v] of userBracket) bracketWinnersObj[k] = v
   const realBracketObj: Record<string, number> = {}
   for (const [k, v] of realBracket) realBracketObj[k] = v
-  const equiposForBracket = (equiposRaw ?? []) as { id: number; nombre: string; codigo_bandera: string }[]
-
-  // ── KO exact score predictions ────────────────────────────────────────────
-  type KOScorePred = { ronda: string; slot: number; goles_local: number; goles_visitante: number }
-  const { data: myKOScoresRaw } = viewedUserId
-    ? await createAdminClient().from('predicciones_marcadores_ko')
-        .select('ronda, slot, goles_local, goles_visitante')
-        .eq('usuario_id', viewedUserId)
-    : { data: null }
-
-  const koPartidos = partidos.filter((p) => p.grupo == null && p.fase != null)
-  const koResultsByKey = new Map<string, { gl: number; gv: number; local: typeof koPartidos[0]['equipo_local']; visitante: typeof koPartidos[0]['equipo_visitante'] }>()
-  for (const p of koPartidos) {
-    if (p.goles_local_oficial != null && p.goles_visitante_oficial != null) {
-      koResultsByKey.set(`${p.fase}:${p.jornada}`, {
-        gl: p.goles_local_oficial, gv: p.goles_visitante_oficial,
-        local: p.equipo_local, visitante: p.equipo_visitante,
-      })
-    }
-  }
-
-  const koPredsByKey = new Map<string, { gl: number; gv: number }>()
-  for (const pred of (myKOScoresRaw ?? []) as KOScorePred[]) {
-    koPredsByKey.set(`${pred.ronda}:${pred.slot}`, { gl: pred.goles_local, gv: pred.goles_visitante })
-  }
-
-  let koExactPts = 0
-  for (const [key, off2] of koResultsByKey) {
-    const pred = koPredsByKey.get(key)
-    if (pred && pred.gl === off2.gl && pred.gv === off2.gv) koExactPts++
-  }
-
-  const puntosKnockout = kPts.total + koExactPts
 
   return (
     <div className="min-h-full pb-24">
@@ -451,7 +405,7 @@ export default async function ResultadosPage({
           grupos={grupos}
           clasifGroups={clasifGroups}
           awards={awards}
-          phasePoints={{ grupos: puntosPartidos, clasif: puntosClasif, awards: aPts.total, knockout: puntosKnockout }}
+          phasePoints={score.phases}
           matchBreakdown={matchBreakdown}
           clasifBreakdown={clasifBreakdown}
           hayPicks={hayPicks}
@@ -461,9 +415,9 @@ export default async function ResultadosPage({
           viewingSelf={viewingSelf}
           viewedName={viewedName}
           bracketWinners={bracketWinnersObj}
-          equiposForBracket={equiposForBracket}
+          equiposForBracket={equipos}
           realBracket={realBracketObj}
-          koBreakdown={{ base: kPts.base, exact: kPts.exact, champion: kPts.champion, exactScores: koExactPts }}
+          koBreakdown={{ base: kPts.base, exact: kPts.exact, champion: kPts.champion, exactScores: score.koExact }}
         />
       )}
     </div>

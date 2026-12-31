@@ -117,21 +117,18 @@ export type AwardPoints = {
   total: number
 }
 
+/** `best_xi` is required so that a caller cannot leave it out of the score by accident. */
+export type AwardPicks = {
+  pichichi_jugador_id: number | null
+  mvp_jugador_id: number | null
+  guante_oro_jugador_id: number | null
+  joven_jugador_id: number | null
+  best_xi: Record<string, number> | null
+}
+
 export function awardsPoints(
-  official: {
-    pichichi_jugador_id: number | null
-    mvp_jugador_id: number | null
-    guante_oro_jugador_id: number | null
-    joven_jugador_id: number | null
-    best_xi?: Record<string, number> | null
-  } | null,
-  user: {
-    pichichi_jugador_id: number | null
-    mvp_jugador_id: number | null
-    guante_oro_jugador_id: number | null
-    joven_jugador_id: number | null
-    best_xi?: Record<string, number> | null
-  } | null,
+  official: AwardPicks | null,
+  user: AwardPicks | null,
 ): AwardPoints {
   const pichichi: 0 | 8 =
     official?.pichichi_jugador_id != null &&
