@@ -31,7 +31,8 @@ export async function saveBracket(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { ok: false, error: 'No autenticado' }
 
-  // Wipe + insert bracket atomically (per user).
+  // Replace the user's bracket: delete, then insert. These are two separate requests,
+  // not a transaction: if the insert fails, the previous bracket is already gone.
   const del = await supabase.from('predicciones_bracket').delete().eq('usuario_id', user.id)
   if (del.error) return { ok: false, error: del.error.message }
 
