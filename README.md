@@ -89,6 +89,7 @@ tests/               unit tests
 
 ## Known limitations
 
+- The deadline for the bracket, awards and group tables is not enforced on the server. `saveBracket` and `saveClasificacion` accept changes at any time; the interface only shows the bracket as closed. Group-stage and exact knockout scores do check the kickoff time in their server actions, but the Row Level Security policies only check who owns the row, so a signed-in user calling the Supabase API directly could skip that check too.
 - The seed contains 1,000 players, a snapshot taken before the row cap described above was fixed, so some squads in the demo are incomplete.
 - Row Level Security policies were reconstructed from the application code and should be reviewed before using the schema in production.
 - The sidebar shows the official FIFA World Cup 26 logo, which is third-party material. Replace it before using the project commercially.
