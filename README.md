@@ -24,7 +24,8 @@ The UI is in Spanish, since the players are.
 - **Prediction wizard**: scores for the 72 group matches, group tables, ranking of third-placed teams, a full knockout bracket, exact scores for knockout matches, awards (champion, golden boot, MVP, golden glove, best young player) and a best XI on a pitch layout.
 - **Automatic scoring**: points are computed from the official results with the rules in [`POINTS_TABLE.md`](POINTS_TABLE.md), with a per-phase breakdown for each participant.
 - **Leaderboard** with exact hits, 1X2 hits and classification points.
-- **Admin area**: create participants, enter official results and awards. Participants are created by an admin, there is no public sign-up.
+- **Accounts**: anyone who can open the login page can create an account with an email address. The app generates the password and shows it once on screen; the address is not verified.
+- **Admin area**: create participants, enter official results and awards.
 - **Mobile first**: bottom navigation on phones, sidebar on desktop.
 
 ## Stack
@@ -40,11 +41,12 @@ The UI is in Spanish, since the players are.
 ## Technical decisions
 
 - **Server components and server actions instead of a REST layer.** Pages fetch data on the server and mutations are server actions, so there is no hand-written API to keep in sync with the UI, and secrets never reach the browser.
-- **Two Supabase clients.** The request-scoped client uses the user's session and is subject to Row Level Security. The service-role client is only imported in server code and only for cross-user reads (leaderboard) and admin operations. Admin access is gated by an `ADMIN_EMAILS` allow-list checked on the server.
+- **Two Supabase clients.** The request-scoped client uses the user's session and is subject to Row Level Security. The service-role client is only imported in server code and only for cross-user reads (leaderboard), account creation and admin operations. Admin access is gated by an `ADMIN_EMAILS` allow-list checked on the server.
 - **Auth refresh in the proxy (middleware).** [`proxy.ts`](proxy.ts) refreshes the session cookie on every request and redirects anonymous users to `/login`.
-- **Scoring as pure functions.** [`app/resultados/scoring.ts`](app/resultados/scoring.ts) and [`app/predicciones/standings.ts`](app/predicciones/standings.ts) take plain data and return points, with no database access. That makes the rules easy to unit test and to change. Points are derived at read time instead of stored, so correcting an official result fixes every participant's score at once.
-- **Higher tier wins, no stacking.** Group classification pays the highest tier reached (exact table, right top two, right bottom two) instead of adding tiers, and knockout scores only count when the participant predicted the right two teams for that tie.
-- **Paginated reads.** Supabase caps every response at 1,000 rows no matter what `.limit()` asks for, which silently truncates the leaderboard once enough participants have submitted (13 people x 72 matches is already over the cap). [`utils/supabase/fetch-all.ts`](utils/supabase/fetch-all.ts) reads large tables page by page and is covered by tests that simulate the cap.
+- **Scoring as pure functions.** [`app/resultados/scoring.ts`](app/resultados/scoring.ts), [`app/resultados/participant-score.ts`](app/resultados/participant-score.ts) and [`app/predicciones/standings.ts`](app/predicciones/standings.ts) take plain data and return points, with no database access. That makes the rules easy to unit test and to change. Points are derived at read time instead of stored, so correcting an official result fixes every participant's score at once.
+- **Higher tier wins, no stacking.** Group classification pays the highest tier reached (exact table, right top two, right bottom two) instead of adding tiers.
+- **Exact knockout scores are independent of the bracket.** They are predicted on the real fixture once its teams are known, so they pay +1 whatever teams the participant had in that tie. Only the pairing bonus of the bracket needs both teams to be right.
+- **Paginated reads.** Supabase caps every response at 1,000 rows no matter what `.limit()` asks for, which silently truncates the leaderboard once enough participants have submitted (14 people x 72 matches is already over the cap). [`utils/supabase/fetch-all.ts`](utils/supabase/fetch-all.ts) reads large tables page by page and is covered by tests that simulate the cap.
 - **Schema as code.** The database lives in [`supabase/migrations`](supabase/migrations) so anyone can reproduce it locally.
 
 ## Getting started
